@@ -1,0 +1,59 @@
+<!doctype html>
+<html>
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Zoubet — Connect</title>
+<style>
+body{font-family:system-ui,Segoe UI,Roboto,Arial;margin:40px}
+.card{max-width:600px;padding:20px;border-radius:12px;box-shadow:0 6px 18px rgba(0,0,0,.08)}
+button{padding:10px 14px;border-radius:8px;border:0;cursor:pointer}
+</style>
+</head>
+<body>
+<div class="card">
+<h1>Zoubet — Connexion</h1>
+<p>Connecte ton compte Discord pour lier ton profil.</p>
+<a id="discord-link" href="#"><button>Connect with Discord</button></a>
+<hr>
+<h2>Ou crée un "Zoubet account"</h2>
+<form id="createForm">
+<label>Nom de joueur (public)<br><input id="username" required></label><br><br>
+<button type="submit">Create Zoubet account</button>
+</form>
+<hr>
+<h2>Parier</h2>
+<label>Montant: <input id="amount" type="number" value="10"></label>
+<label>Choix: <input id="choice" value="optionA"></label>
+<button id="betBtn">Bet</button>
+
+
+<p id="msg"></p>
+</div>
+
+
+<script>
+// Build oauth link to /api/auth
+const siteBase = window.location.origin;
+document.getElementById('discord-link').href = siteBase + '/api/auth';
+
+
+document.getElementById('createForm').addEventListener('submit', async (e) => {
+e.preventDefault();
+const username = document.getElementById('username').value.trim();
+const res = await fetch('/api/user', { method:'POST', headers:{'content-type':'application/json'}, body: JSON.stringify({ username }) });
+const j = await res.json();
+document.getElementById('msg').innerText = j.message || JSON.stringify(j);
+});
+
+
+document.getElementById('betBtn').addEventListener('click', async () => {
+const amount = parseInt(document.getElementById('amount').value,10);
+const choice = document.getElementById('choice').value;
+const res = await fetch('/api/bet', { method:'POST', headers:{'content-type':'application/json'}, body: JSON.stringify({ amount, choice, discordId: null }) });
+const j = await res.json();
+document.getElementById('msg').innerText = j.message || JSON.stringify(j);
+});
+</script>
+</body>
+</html>
